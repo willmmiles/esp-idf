@@ -152,15 +152,16 @@ class EntityDB():
         # 00 {section} 0000000 ...
         #              CONTENTS, ALLOC, ....
         section_entry = Suppress(Word(nums)) + SkipTo(' ') + Suppress(restOfLine) + \
-            Suppress(ZeroOrMore(Word(alphas) + Literal(',')) + Word(alphas))
+            Suppress(ZeroOrMore(Word(alphas, alphas+'_') + Literal(',')) + Word(alphas, alphas+'_'))
 
         content = Group(object_line + section_start + section_header + Group(OneOrMore(section_entry)).setResultsName('sections'))
         parser = Group(ZeroOrMore(content)).setResultsName('contents')
 
         results = None
 
+        text = info.content.replace("\r","")
         try:
-            results = parser.parseString(info.content, parseAll=True)
+            results = parser.parseString(text, parseAll=True)
         except ParseException as p:
             raise ParseException('Unable to parse section info file ' + info.filename + '. ' + p.msg)
 
